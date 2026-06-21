@@ -41,7 +41,7 @@ export default function Dashboard() {
   }, []);
 
   useEffect(() => {
-    fetchStocks();
+    queueMicrotask(fetchStocks);
     const timer = setInterval(fetchStocks, 30000);
     return () => clearInterval(timer);
   }, [fetchStocks]);

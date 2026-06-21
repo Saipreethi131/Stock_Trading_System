@@ -42,7 +42,7 @@ export default function Trade() {
   }, []);
 
   useEffect(() => {
-    fetchRecentTrades();
+    queueMicrotask(fetchRecentTrades);
   }, [fetchRecentTrades]);
 
   const loadStock = useCallback(async (symbol) => {
@@ -69,8 +69,10 @@ export default function Trade() {
   useEffect(() => {
     const sym = searchParams.get("symbol");
     if (sym) {
-      setQuery(sym);
-      loadStock(sym);
+      queueMicrotask(() => {
+        setQuery(sym);
+        loadStock(sym);
+      });
     }
   }, [searchParams, loadStock]);
 

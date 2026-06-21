@@ -67,52 +67,32 @@ export default function GlobalFab() {
   return (
     <>
       {/* Backdrop — subtle dim */}
-      {open && (
-        <div
-          className="fixed inset-0 bg-black/30 backdrop-blur-[2px] z-[9998] transition-opacity"
-          onClick={() => setOpen(false)}
-        />
-      )}
+      {open && <div className="ai-fab-backdrop" onClick={() => setOpen(false)} />}
 
       {/* Panel */}
       {open && (
-        <div
-          ref={panelRef}
-          className="fixed bottom-20 right-5 z-[9999] w-[400px] h-[540px] rounded-2xl bg-[#0f1218] ring-1 ring-zinc-800/80 shadow-2xl shadow-black/60 flex flex-col overflow-hidden animate-fab-in"
-        >
+        <div ref={panelRef} className="ai-fab-panel">
           {/* Tabs header */}
-          <div className="flex items-center border-b border-zinc-800/70 shrink-0">
+          <div className="ai-fab-tabs">
             <button
               onClick={() => setTab("notes")}
-              className={`flex-1 flex items-center justify-center gap-2 py-3 text-xs font-semibold uppercase tracking-wider transition-colors ${
-                tab === "notes"
-                  ? "text-amber-300 border-b-2 border-amber-400/60"
-                  : "text-zinc-500 hover:text-zinc-300"
-              }`}
+              className={`ai-fab-tab notes ${tab === "notes" ? "active" : ""}`}
             >
               <StickyNote size={14} /> Notes
             </button>
             <button
               onClick={() => setTab("ai")}
-              className={`flex-1 flex items-center justify-center gap-2 py-3 text-xs font-semibold uppercase tracking-wider transition-colors ${
-                tab === "ai"
-                  ? "text-sky-300 border-b-2 border-sky-400/60"
-                  : "text-zinc-500 hover:text-zinc-300"
-              }`}
+              className={`ai-fab-tab ai ${tab === "ai" ? "active" : ""}`}
             >
               <Sparkles size={14} /> AI Assistant
             </button>
-            <button
-              onClick={() => setOpen(false)}
-              className="px-3 py-3 text-zinc-500 hover:text-white transition-colors"
-              title="Close"
-            >
+            <button onClick={() => setOpen(false)} className="ai-fab-close" title="Close">
               <X size={16} />
             </button>
           </div>
 
           {/* Content */}
-          <div className="flex-1 min-h-0">
+          <div style={{ flex: 1, minHeight: 0 }}>
             {tab === "notes" ? <NotesPanel /> : <AiPanel />}
           </div>
         </div>
@@ -121,11 +101,7 @@ export default function GlobalFab() {
       {/* FAB button */}
       <button
         onClick={() => setOpen((v) => !v)}
-        className={`fixed bottom-5 right-5 z-[9999] w-14 h-14 rounded-full grid place-items-center shadow-lg shadow-black/40 transition-all duration-200 ${
-          open
-            ? "bg-zinc-800 ring-1 ring-zinc-700 text-zinc-300 rotate-90 scale-90"
-            : "bg-gradient-to-br from-sky-500 to-indigo-600 text-white hover:scale-110 hover:shadow-sky-500/30"
-        }`}
+        className={`ai-fab-button ${open ? "open" : ""}`}
         title="Quick tools"
         aria-label="Open quick tools"
       >
@@ -185,13 +161,9 @@ function NotesPanel() {
   // ── Single-note editor ───────────────────────────────
   if (activeNote) {
     return (
-      <div className="flex flex-col h-full">
-        <div className="flex items-center gap-2 px-3 py-2.5 border-b border-zinc-800/60 shrink-0">
-          <button
-            onClick={() => setActiveId(null)}
-            className="p-1 rounded-md hover:bg-zinc-800 text-zinc-400 hover:text-white"
-            title="Back to notes list"
-          >
+      <div className="ai-note-editor">
+        <div className="ai-note-editor-header">
+          <button onClick={() => setActiveId(null)} className="ai-note-back-btn" title="Back to notes list">
             <ChevronLeft size={16} />
           </button>
           <EditableTitle
@@ -200,7 +172,8 @@ function NotesPanel() {
           />
           <button
             onClick={() => deleteNote(activeNote.id)}
-            className="ml-auto p-1.5 rounded-md hover:bg-rose-500/15 text-zinc-500 hover:text-rose-400"
+            className="ai-note-delete-btn"
+            style={{ marginLeft: "auto" }}
             title="Delete note"
           >
             <Trash2 size={14} />
@@ -211,9 +184,9 @@ function NotesPanel() {
           value={activeNote.body}
           onChange={(e) => updateNote(activeNote.id, { body: e.target.value })}
           placeholder="Start writing…"
-          className="flex-1 w-full resize-none bg-transparent text-sm text-zinc-100 placeholder:text-zinc-600 px-4 py-3 outline-none leading-relaxed"
+          className="ai-note-textarea"
         />
-        <div className="px-4 py-2 border-t border-zinc-800/50 text-[10px] text-zinc-600 tabular-nums shrink-0">
+        <div className="ai-note-footer">
           Updated {new Date(activeNote.updatedAt).toLocaleString()}
         </div>
       </div>
@@ -222,43 +195,34 @@ function NotesPanel() {
 
   // ── Notes list ──────────────────────────────────────
   return (
-    <div className="flex flex-col h-full">
-      <div className="flex items-center justify-between px-4 py-3 shrink-0">
-        <span className="text-xs text-zinc-500 tabular-nums">
+    <div style={{ display: "flex", flexDirection: "column", height: "100%" }}>
+      <div className="ai-notes-header">
+        <span style={{ fontSize: "12px", color: "var(--text-muted)" }}>
           {notes.length} note{notes.length !== 1 ? "s" : ""}
         </span>
-        <button
-          onClick={addNote}
-          className="inline-flex items-center gap-1.5 px-2.5 py-1.5 rounded-lg bg-sky-500/10 ring-1 ring-sky-500/30 text-sky-300 text-[11px] font-medium hover:bg-sky-500/20 transition-colors"
-        >
+        <button onClick={addNote} className="ai-notes-new-btn">
           <Plus size={13} /> New note
         </button>
       </div>
-      <div className="flex-1 overflow-y-auto px-2 pb-2">
+      <div className="ai-notes-list">
         {notes.length === 0 ? (
-          <div className="text-center py-12 text-zinc-600 text-xs">
-            <StickyNote size={24} className="mx-auto mb-2 text-zinc-700" />
-            No notes yet. Create one to jot down<br />
+          <div className="ai-note-empty">
+            <StickyNote size={24} style={{ display: "block", margin: "0 auto 8px", color: "var(--text-muted)" }} />
+            No notes yet. Create one to jot down
+            <br />
             observations, strategies, or trade ideas.
           </div>
         ) : (
-          <ul className="space-y-1">
+          <ul style={{ listStyle: "none", padding: 0, margin: 0 }}>
             {notes.map((n) => (
               <li key={n.id}>
-                <button
-                  onClick={() => setActiveId(n.id)}
-                  className="w-full text-left px-3 py-2.5 rounded-xl hover:bg-zinc-800/60 ring-1 ring-transparent hover:ring-zinc-700/60 transition-colors group"
-                >
-                  <div className="text-sm font-medium text-zinc-100 truncate">
-                    {n.title}
-                  </div>
-                  <div className="text-[11px] text-zinc-500 mt-0.5 flex items-center gap-2">
-                    <span className="truncate flex-1">
+                <button onClick={() => setActiveId(n.id)} className="ai-note-item">
+                  <div className="ai-note-title">{n.title}</div>
+                  <div className="ai-note-meta">
+                    <span style={{ flex: 1, whiteSpace: "nowrap", overflow: "hidden", textOverflow: "ellipsis" }}>
                       {n.body ? n.body.slice(0, 60) : "Empty note"}
                     </span>
-                    <span className="tabular-nums shrink-0">
-                      {fmtRelativeShort(n.updatedAt)}
-                    </span>
+                    <span>{fmtRelativeShort(n.updatedAt)}</span>
                   </div>
                 </button>
               </li>
@@ -294,18 +258,27 @@ function EditableTitle({ value, onChange }) {
           e.preventDefault();
           commit();
         }}
-        className="flex items-center gap-1 flex-1 min-w-0"
+        style={{ display: "flex", alignItems: "center", gap: "4px", flex: 1, minWidth: 0 }}
       >
         <input
           ref={inputRef}
           value={draft}
           onChange={(e) => setDraft(e.target.value)}
           onBlur={commit}
-          className="flex-1 bg-zinc-800/60 rounded-md px-2 py-1 text-sm text-zinc-100 outline-none ring-1 ring-sky-500/40"
+          style={{
+            flex: 1,
+            background: "var(--bg-hover)",
+            borderRadius: "6px",
+            padding: "4px 8px",
+            fontSize: "13px",
+            color: "var(--text-primary)",
+            border: "1px solid var(--accent-primary)",
+            outline: "none",
+          }}
         />
         <button
           type="submit"
-          className="p-1 rounded-md hover:bg-sky-500/15 text-sky-300"
+          style={{ background: "transparent", border: "none", color: "var(--accent-light)", cursor: "pointer", padding: "4px" }}
         >
           <Check size={14} />
         </button>
@@ -319,14 +292,22 @@ function EditableTitle({ value, onChange }) {
         setDraft(value);
         setEditing(true);
       }}
-      className="flex items-center gap-1.5 min-w-0 group"
+      style={{ display: "flex", alignItems: "center", gap: "6px", minWidth: 0, background: "transparent", border: "none", cursor: "pointer" }}
       title="Click to rename"
     >
-      <span className="text-sm font-semibold text-zinc-100 truncate">{value}</span>
-      <Pencil
-        size={12}
-        className="text-zinc-600 group-hover:text-zinc-400 transition-colors shrink-0"
-      />
+      <span
+        style={{
+          fontSize: "13px",
+          fontWeight: "600",
+          color: "var(--text-primary)",
+          whiteSpace: "nowrap",
+          overflow: "hidden",
+          textOverflow: "ellipsis",
+        }}
+      >
+        {value}
+      </span>
+      <Pencil size={12} style={{ color: "var(--text-muted)", flexShrink: 0 }} />
     </button>
   );
 }
@@ -334,7 +315,7 @@ function EditableTitle({ value, onChange }) {
 /* ── AI panel (uses global AiChat) ──────────────────────── */
 function AiPanel() {
   return (
-    <div className="h-full flex flex-col">
+    <div style={{ height: "100%", display: "flex", flexDirection: "column" }}>
       <AiChat
         context={{}}
         storageKey="tradex.fab.ai.general"

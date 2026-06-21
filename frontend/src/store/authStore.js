@@ -1,7 +1,7 @@
 import { create } from "zustand";
 import api from "../services/api.js";
 
-const useAuthStore = create((set, get) => ({
+const useAuthStore = create((set) => ({
   user: JSON.parse(localStorage.getItem("user") || "null"),
   token: localStorage.getItem("token") || null,
   loading: false,
@@ -37,7 +37,7 @@ const useAuthStore = create((set, get) => ({
   },
 
   logout: async () => {
-    try { await api.post("/api/auth/logout"); } catch {}
+    try { await api.post("/api/auth/logout"); } catch { /* ignore network errors during logout */ }
     localStorage.removeItem("user");
     localStorage.removeItem("token");
     set({ user: null, token: null });

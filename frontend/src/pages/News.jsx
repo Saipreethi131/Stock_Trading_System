@@ -89,10 +89,12 @@ export default function News() {
     const key = focused.key;
 
     if (focused.useStaticOnly && focused.liveVideoId) {
-      setLiveByChannel((s) => ({
-        ...s,
-        [key]: { videoId: focused.liveVideoId, isLive: true },
-      }));
+      queueMicrotask(() =>
+        setLiveByChannel((s) => ({
+          ...s,
+          [key]: { videoId: focused.liveVideoId, isLive: true },
+        }))
+      );
       return;
     }
 
@@ -123,7 +125,7 @@ export default function News() {
 
     const existing = liveByChannel[key];
     if (!existing || existing === "loading") {
-      setLiveByChannel((s) => ({ ...s, [key]: "loading" }));
+      queueMicrotask(() => setLiveByChannel((s) => ({ ...s, [key]: "loading" })));
       resolve();
     }
     const id = setInterval(() => {
@@ -250,7 +252,7 @@ export default function News() {
       out.add(resolvedSymbol.symbol.toLowerCase().replace(/\.(ns|bo)$/i, ""));
     }
     return out;
-  }, [companyTerm, resolvedSymbol?.symbol]);
+  }, [companyTerm, resolvedSymbol]);
 
   const filtered = useMemo(() => {
     const passesCompany = (it) => {

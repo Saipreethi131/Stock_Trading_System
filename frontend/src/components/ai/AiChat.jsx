@@ -72,27 +72,20 @@ export default function AiChat({
   };
 
   return (
-    <div className={`flex-1 flex flex-col h-full min-h-0 ${compact ? "text-[13px]" : "text-sm"}`}>
-      <div
-        ref={scrollerRef}
-        className="flex-1 overflow-y-auto px-3 py-3 space-y-2.5 min-h-0"
-      >
+    <div className="ai-chat-wrap" style={{ fontSize: compact ? "13px" : "14px" }}>
+      <div ref={scrollerRef} className="ai-chat-messages">
         {messages.length === 0 ? (
-          <div className="text-center text-zinc-500 py-4">
-            <Sparkles size={18} className="mx-auto mb-2 text-primary-bright" />
-            <div className="text-xs">
+          <div className="ai-chat-empty">
+            <Sparkles size={18} style={{ display: "block", margin: "0 auto 8px", color: "var(--accent-light)" }} />
+            <div style={{ fontSize: "12px" }}>
               {context?.company
                 ? `Ask anything about ${context.company}.`
                 : "Ask a quick trading or markets question."}
             </div>
             {suggestions.length > 0 && (
-              <div className="mt-3 flex flex-wrap gap-1.5 justify-center">
+              <div className="ai-chat-suggestions">
                 {suggestions.map((s) => (
-                  <button
-                    key={s}
-                    onClick={() => send(s)}
-                    className="px-2.5 py-1 rounded-none bg-bg-card border border-border text-[11px] text-text-dim hover:bg-bg-hover hover:text-text hover:border-primary/40 transition-colors font-mono uppercase tracking-wider"
-                  >
+                  <button key={s} onClick={() => send(s)} className="ai-chat-suggestion-btn">
                     {s}
                   </button>
                 ))}
@@ -101,34 +94,25 @@ export default function AiChat({
           </div>
         ) : (
           messages.map((m, i) => (
-            <div
-              key={i}
-              className={`flex ${m.role === "user" ? "justify-end" : "justify-start"}`}
-            >
-              <div
-                className={`max-w-[85%] px-3 py-2 whitespace-pre-wrap leading-snug rounded-none ${
-                  m.role === "user"
-                    ? "bg-primary/10 text-primary border border-primary/30 font-bold"
-                    : "bg-bg-card border border-border text-text"
-                }`}
-              >
+            <div key={i} className={`ai-chat-bubble-row ${m.role === "user" ? "user" : "assistant"}`}>
+              <div className={`ai-chat-bubble ${m.role === "user" ? "user" : "assistant"}`}>
                 {m.content}
               </div>
             </div>
           ))
         )}
         {loading && (
-          <div className="flex justify-start">
-            <div className="px-3 py-2 rounded-none bg-bg-card border border-border text-text-dim text-xs inline-flex gap-1.5 items-center font-mono uppercase tracking-wider">
-              <span className="w-1.5 h-1.5 rounded-full bg-primary animate-pulse shadow-[0_0_5px_rgba(0,200,5,0.5)]" />
+          <div className="ai-chat-bubble-row assistant">
+            <div className="ai-chat-loading">
+              <span className="ai-chat-loading-dot" />
               processing...
             </div>
           </div>
         )}
         {error && (
-          <div className="flex justify-start">
-            <div className="px-3 py-2 rounded-none bg-bear/10 border border-bear/40 text-bear text-xs inline-flex gap-2 items-start font-mono">
-              <AlertTriangle size={14} className="mt-0.5 shrink-0" />
+          <div className="ai-chat-bubble-row assistant">
+            <div className="ai-chat-error">
+              <AlertTriangle size={14} style={{ marginTop: "1px", flexShrink: 0 }} />
               {error}
             </div>
           </div>
@@ -140,15 +124,10 @@ export default function AiChat({
           e.preventDefault();
           send();
         }}
-        className="border-t border-border p-2 flex gap-2 items-center shrink-0 bg-bg"
+        className="ai-chat-input-row"
       >
         {messages.length > 0 && (
-          <button
-            type="button"
-            onClick={clear}
-            className="text-[10px] uppercase tracking-wider font-bold text-text-faint hover:text-text-dim px-1.5"
-            title="Clear chat"
-          >
+          <button type="button" onClick={clear} className="ai-chat-clear-btn">
             Clear
           </button>
         )}
@@ -156,12 +135,12 @@ export default function AiChat({
           value={input}
           onChange={(e) => setInput(e.target.value)}
           placeholder={placeholder}
-          className="term-input !py-1.5"
+          className="ai-chat-input"
         />
         <button
           type="submit"
           disabled={!input.trim() || loading}
-          className="term-btn-bull !px-3 !py-1.5 grid place-items-center disabled:opacity-40 disabled:cursor-not-allowed"
+          className="ai-chat-send-btn"
           aria-label="Send"
         >
           <Send size={14} />

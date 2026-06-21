@@ -32,14 +32,10 @@ export default function Landing() {
         </p>
 
         <div className="d-flex gap-3 justify-content-center flex-wrap">
-          <Link to="/login" className="btn btn-primary px-5 py-3" style={{ fontSize: "1rem" }}>
+          <Link to="/login" className="landing-btn landing-btn-login">
             Login
           </Link>
-          <Link
-            to="/register"
-            className="btn btn-outline-primary px-5 py-3"
-            style={{ fontSize: "1rem" }}
-          >
+          <Link to="/register" className="landing-btn landing-btn-register">
             Register
           </Link>
         </div>
