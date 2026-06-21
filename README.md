@@ -2,6 +2,8 @@
 
 > A full-stack MERN application for real-time stock trading with a virtual balance, portfolio tracking, live US/Indian market data, an aggregated news terminal, an AI market assistant, and role-based admin controls.
 
+🌐 **Live Demo:** [https://stocktradingsystem.vercel.app/](https://stocktradingsystem.vercel.app/)
+
 ---
 
 ## 🚀 Features
